@@ -29,3 +29,5 @@ management:
   endpoint:
     health:
       show-details: always
+openf1:
+  base-url: https://api.openf1.org/v1
