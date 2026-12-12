@@ -22,5 +22,7 @@ venv/
 # OS / editor
 .DS_Store
 Thumbs.db
-.vscode/ml-service/data/
+.vscode/
+
+ml-service/data/
 .pytest_cache/
