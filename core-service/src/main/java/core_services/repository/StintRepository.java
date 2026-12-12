@@ -13,6 +13,8 @@ public interface StintRepository extends JpaRepository<Stint, Long> {
 
     List<Stint> findBySessionKeyAndDriverNumberOrderByStintNumber(Integer sessionKey, Integer driverNumber);
 
+    List<Stint> findBySessionKeyOrderByDriverNumberAscStintNumberAsc(Integer sessionKey);
+
     @Modifying
     @Query("delete from Stint s where s.sessionKey = :sessionKey")
     void deleteBySessionKey(@Param("sessionKey") Integer sessionKey);

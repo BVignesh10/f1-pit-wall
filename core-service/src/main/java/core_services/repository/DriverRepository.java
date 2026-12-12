@@ -13,6 +13,8 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
 
     List<Driver> findBySessionKey(Integer sessionKey);
 
+    boolean existsBySessionKeyAndDriverNumber(Integer sessionKey, Integer driverNumber);
+
     @Modifying
     @Query("delete from Driver d where d.sessionKey = :sessionKey")
     void deleteBySessionKey(@Param("sessionKey") Integer sessionKey);
