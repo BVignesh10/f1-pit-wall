@@ -1,2 +1,8 @@
 fastapi[standard]
 pytest
+pandas
+scikit-learn
+matplotlib
+sqlalchemy
+psycopg[binary]
+python-dotenv
