@@ -1,6 +1,7 @@
 package core_services.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +17,12 @@ public interface LapRepository extends JpaRepository<Lap, Long> {
     List<Lap> findBySessionKeyAndDriverNumberOrderByLapNumber(Integer sessionKey, Integer driverNumber);
 
     Page<Lap> findBySessionKeyAndDriverNumber(Integer sessionKey, Integer driverNumber, Pageable pageable);
+
+    Optional<Lap> findBySessionKeyAndDriverNumberAndLapNumber(Integer sessionKey, Integer driverNumber,
+            Integer lapNumber);
+
+    @Query("select max(l.lapNumber) from Lap l where l.sessionKey = :sessionKey")
+    Integer findMaxLapNumber(@Param("sessionKey") Integer sessionKey);
 
     @Modifying
     @Query("delete from Lap l where l.sessionKey = :sessionKey")
