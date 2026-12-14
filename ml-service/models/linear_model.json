@@ -1,0 +1,29 @@
+{
+  "model_version": "linear-1.0",
+  "intercept": 0.865413,
+  "coefficients": {
+    "lap_number": -0.050194,
+    "track_temperature": -0.002248,
+    "age_SOFT": 0.055016,
+    "age_MEDIUM": 0.034338,
+    "age_HARD": 0.024249,
+    "is_MEDIUM": 0.218425,
+    "is_HARD": 0.384702
+  },
+  "cv_metrics": {
+    "mae_linear": 0.5613,
+    "mae_naive": 0.8084,
+    "r2_linear": 0.4738
+  },
+  "training_rows": 7077,
+  "training_sessions": [
+    9839,
+    9888,
+    9904,
+    9912,
+    9928,
+    9971,
+    10014
+  ],
+  "trained_at": "2026-12-14T04:40:24+00:00"
+}

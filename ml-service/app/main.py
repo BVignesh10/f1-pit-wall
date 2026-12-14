@@ -1,33 +1,50 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-from app.schemas import StrategyRequest, StrategyResponse
+from app.model import get_model
+from app.schemas import PlanOption, StrategyRequest, StrategyResponse
+from app.strategy import best_plans
 
-app = FastAPI(title="F1 Pit Wall ML Service", version="0.1.0")
 
-MODEL_VERSION = "stub-rules-0.1"
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    get_model()  # fail fast at startup if the model file is missing
+    yield
 
-# Placeholder rules, NOT a trained model. Replaced by XGBoost on Day 10.
-DEGRADATION_S_PER_LAP = {"SOFT": 0.12, "MEDIUM": 0.07, "HARD": 0.04}
-PIT_WINDOW_LAPS = {"SOFT": 15, "MEDIUM": 25, "HARD": 35}
+
+app = FastAPI(title="F1 Pit Wall ML Service", version="0.2.0", lifespan=lifespan)
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "UP", "service": "ml-service", "model_version": MODEL_VERSION}
+    return {"status": "UP", "service": "ml-service", "model_version": get_model().version}
 
 
 @app.post("/predict/strategy", response_model=StrategyResponse)
 def predict_strategy(request: StrategyRequest) -> StrategyResponse:
-    window = PIT_WINDOW_LAPS[request.compound]
-    laps_left = max(0, window - request.tyre_age)
-
-    # Hotter track means faster wear (simple placeholder factor).
-    temp_factor = 1.0 + max(0.0, request.track_temperature - 35.0) * 0.02
-    degradation = round(DEGRADATION_S_PER_LAP[request.compound] * temp_factor, 3)
-
+    model = get_model()
+    plans = best_plans(
+        model,
+        lap_number=request.lap_number,
+        total_laps=request.total_laps,
+        compound=request.compound,
+        tyre_age=request.tyre_age,
+        track_temperature=request.track_temperature,
+        pit_loss_s=request.pit_loss_s,
+        stop_required=request.stop_required,
+        next_compound=request.next_compound,
+    )
+    best = plans[0]
     return StrategyResponse(
-        pit_recommended=laps_left == 0,
-        recommended_lap=request.lap_number + laps_left,
-        estimated_degradation_s_per_lap=degradation,
-        model_version=MODEL_VERSION,
+        pit_recommended=best.pit_lap == request.lap_number,
+        recommended_lap=best.pit_lap,
+        recommended_compound=best.compound,
+        estimated_degradation_s_per_lap=round(model.degradation_per_lap(request.compound), 4),
+        options=[
+            PlanOption(pit_lap=p.pit_lap, compound=p.compound, delta_vs_best_s=round(p.total_s - best.total_s, 2))
+            for p in plans
+        ],
+        model_version=model.version,
+        model_mae_s=model.mae_s,
     )
