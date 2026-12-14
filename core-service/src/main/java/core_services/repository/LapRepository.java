@@ -15,6 +15,7 @@ import core_services.entity.Lap;
 public interface LapRepository extends JpaRepository<Lap, Long> {
 
     List<Lap> findBySessionKeyAndDriverNumberOrderByLapNumber(Integer sessionKey, Integer driverNumber);
+    List<Lap> findBySessionKey(Integer sessionKey);
 
     Page<Lap> findBySessionKeyAndDriverNumber(Integer sessionKey, Integer driverNumber, Pageable pageable);
 

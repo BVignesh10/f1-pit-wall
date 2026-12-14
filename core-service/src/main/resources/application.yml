@@ -17,6 +17,14 @@ spring:
       port: 6379
   kafka:
     bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        "[enable.idempotence]": true
+        "[max.block.ms]": 5000
+        "[spring.json.add.type.headers]": false
 
 server:
   port: 8080
@@ -29,7 +37,9 @@ management:
   endpoint:
     health:
       show-details: always
+
 openf1:
   base-url: https://api.openf1.org/v1
+
 ml-service:
   base-url: http://127.0.0.1:8000
