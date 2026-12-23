@@ -15,7 +15,7 @@ services:
     image: redis:7
     container_name: pitwall-redis
     ports:
-      - "6379:6379"
+      - "6380:6379"
 
   kafka:
     image: apache/kafka:3.9.0

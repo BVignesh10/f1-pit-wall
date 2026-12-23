@@ -1,0 +1,5 @@
+[33m22e3b5d[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Day 12: publish lap, pit and weather events to Kafka
+[33mbb1af7b[m Day 11: core-service calls ML service and exposes pit strategy recommendation API
+[33m880a6bb[m Day 10: serve linear pace model and simulate pit strategy in ml-service
+[33ma13953a[m Day 10: XGBoost experiments, shared feature module, model comparison
+[33ma8627e1[m Stop tracking generated data and editor settings

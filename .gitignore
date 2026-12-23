@@ -26,3 +26,4 @@ Thumbs.db
 
 ml-service/data/
 .pytest_cache/
+.dev-logs/
