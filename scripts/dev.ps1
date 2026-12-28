@@ -5,7 +5,7 @@ Usage (from the repo root):  .\scripts\dev.ps1 <command>
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('up', 'infra-stop', 'start', 'stop', 'restart', 'ml-start', 'ml-stop', 'logs', 'ml-logs', 'status')]
+    [ValidateSet('up', 'infra-stop', 'start', 'stop', 'restart', 'ml-start', 'ml-stop', 'ui-start', 'ui-stop', 'logs', 'ml-logs', 'ui-logs', 'status')]
     [string]$Command
 )
 
@@ -17,6 +17,8 @@ $ServerLog = Join-Path $LogDir 'server.log'
 $ServerErr = Join-Path $LogDir 'server.err.log'
 $MlLog = Join-Path $LogDir 'ml.log'
 $MlErr = Join-Path $LogDir 'ml.err.log'
+$UiLog = Join-Path $LogDir 'ui.log'
+$UiErr = Join-Path $LogDir 'ui.err.log'
 
 function Get-PortProcessId([int]$Port) {
     $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -75,12 +77,23 @@ function Start-Ml {
     Wait-Ready 'http://127.0.0.1:8000/health' 60 'ml-service'
 }
 
+function Start-Ui {
+    if (Get-PortProcessId 5173) { Write-Host 'UI is already running on port 5173.'; return }
+    $workDir = Join-Path $Root 'frontend'
+    if (-not (Test-Path (Join-Path $workDir 'node_modules'))) { throw 'Run npm install in the frontend folder first.' }
+    Start-Process -FilePath 'npm.cmd' -ArgumentList 'run', 'dev' `
+        -WorkingDirectory $workDir -WindowStyle Hidden `
+        -RedirectStandardOutput $UiLog -RedirectStandardError $UiErr
+    Write-Host 'Starting the dashboard UI in the background...'
+    Wait-Ready 'http://localhost:5173' 60 'ui'
+}
+
 function Show-Log([string]$Path) {
     if (Test-Path $Path) { Get-Content -Path $Path -Tail 60 } else { Write-Host "No log yet: $Path" }
 }
 
 function Show-Status {
-    $ports = [ordered]@{ 'core-service' = 8080; 'ml-service' = 8000; 'postgres' = 5433; 'redis' = 6380; 'kafka' = 9092 }
+    $ports = [ordered]@{ 'core-service' = 8080; 'ml-service' = 8000; 'ui' = 5173; 'postgres' = 5433; 'redis' = 6380; 'kafka' = 9092 }
     foreach ($name in $ports.Keys) {
         $state = if (Get-PortProcessId $ports[$name]) { 'UP' } else { 'DOWN' }
         '{0,-13} port {1,-5} {2}' -f $name, $ports[$name], $state
@@ -95,7 +108,10 @@ switch ($Command) {
     'restart'    { Stop-Port 8080 'core-service'; Start-Sleep -Seconds 2; Start-Server }
     'ml-start'   { Start-Ml }
     'ml-stop'    { Stop-Port 8000 'ml-service' }
+    'ui-start'   { Start-Ui }
+    'ui-stop'    { Stop-Port 5173 'ui' }
     'logs'       { Show-Log $ServerLog; Show-Log $ServerErr }
     'ml-logs'    { Show-Log $MlLog; Show-Log $MlErr }
+    'ui-logs'    { Show-Log $UiLog; Show-Log $UiErr }
     'status'     { Show-Status }
 }
