@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Pit Wall: live test</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; max-width: 960px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid #ccc; text-align: left; }
+  #status { margin: 10px 0; font-weight: 600; }
+  .muted { color: #666; margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>F1 Pit Wall: live test page</h1>
+<div>Session key: <input id="session" value="9912" size="6"> <button id="connect">Connect</button></div>
+<div id="status">Not connected</div>
+<div id="replay" class="muted"></div>
+<div id="weather" class="muted"></div>
+<table>
+  <thead><tr><th>#</th><th>Driver</th><th>Team</th><th>Laps</th><th>Gap (s)</th><th>Last lap</th><th>Best lap</th><th>Pits</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+  let socket;
+  const $ = (id) => document.getElementById(id);
+
+  function setStatus(text) { $('status').textContent = text; }
+
+  function cell(row, value) {
+    const td = document.createElement('td');
+    td.textContent = value;
+    row.appendChild(td);
+  }
+
+  function connect() {
+    if (socket) socket.close();
+    const key = $('session').value.trim();
+    const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+    socket = new WebSocket(scheme + '://' + location.host + '/ws/live?session=' + encodeURIComponent(key));
+    socket.onopen = () => setStatus('Connected to session ' + key);
+    socket.onclose = (event) => setStatus('Disconnected (' + event.code + ' ' + event.reason + ')');
+    socket.onerror = () => setStatus('Connection error');
+    socket.onmessage = (event) => render(JSON.parse(event.data));
+  }
+
+  function render(snapshot) {
+    if (snapshot.type !== 'snapshot') return;
+    const replay = snapshot.replay;
+    $('replay').textContent = replay
+      ? 'Replay ' + replay.state + ' at ' + replay.speed + 'x, events ' + replay.publishedEvents + '/' + replay.totalEvents + ', race clock ' + replay.simulatedTime
+      : 'No replay running for this session';
+    const w = snapshot.weather;
+    $('weather').textContent = w
+      ? 'Track ' + w.trackTemperature + ' C, air ' + w.airTemperature + ' C, rainfall ' + w.rainfall
+      : 'No weather reading yet';
+
+    const rows = $('rows');
+    rows.replaceChildren();
+    for (const entry of snapshot.leaderboard) {
+      const row = document.createElement('tr');
+      cell(row, entry.position);
+      cell(row, entry.nameAcronym || entry.driverNumber);
+      cell(row, entry.teamName || '');
+      cell(row, entry.lapsCompleted);
+      cell(row, entry.gapToLeaderSeconds == null
+        ? (entry.lapsBehind > 0 ? '+' + entry.lapsBehind + ' lap' : '')
+        : entry.gapToLeaderSeconds.toFixed(3));
+      cell(row, entry.lastLapTime ?? '');
+      cell(row, entry.bestLapTime ?? '');
+      cell(row, entry.pitStops);
+      rows.appendChild(row);
+    }
+  }
+
+  $('connect').addEventListener('click', connect);
+  connect();
+</script>
+</body>
+</html>
