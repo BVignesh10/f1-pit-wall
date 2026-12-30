@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { getDrivers, getSessions } from './api'
+import { getDrivers, getSessions, getStints } from './api'
 import { Header } from './components/Header'
+import { LapTimeChart } from './components/LapTimeChart'
 import { Leaderboard } from './components/Leaderboard'
 import { ReplayPanel } from './components/ReplayPanel'
 import { StatCards } from './components/StatCards'
+import { TyreStrategy } from './components/TyreStrategy'
 import { WeatherCard } from './components/WeatherCard'
 import { useLiveSnapshot } from './hooks/useLiveSnapshot'
-import type { DriverInfo, SessionInfo } from './types'
+import type { DriverInfo, SessionInfo, StintInfo } from './types'
 
 const DEFAULT_SESSION = 9912
 
@@ -19,11 +21,15 @@ interface DashboardProps {
 function Dashboard({ session, sessions, onSelect }: DashboardProps) {
   const { snapshot, status, moves } = useLiveSnapshot(session.sessionKey)
   const [drivers, setDrivers] = useState<Map<number, DriverInfo>>(new Map())
+  const [stints, setStints] = useState<StintInfo[]>([])
 
   useEffect(() => {
     getDrivers(session.sessionKey)
       .then((list) => setDrivers(new Map(list.map((driver) => [driver.driverNumber, driver]))))
       .catch(() => setDrivers(new Map()))
+    getStints(session.sessionKey)
+      .then(setStints)
+      .catch(() => setStints([]))
   }, [session.sessionKey])
 
   const entries = snapshot?.leaderboard ?? []
@@ -36,7 +42,11 @@ function Dashboard({ session, sessions, onSelect }: DashboardProps) {
         <ReplayPanel session={session} replay={snapshot?.replay ?? null} />
         <WeatherCard weather={snapshot?.weather ?? null} />
       </div>
-      <Leaderboard entries={entries} drivers={drivers} moves={moves} />
+      <div className="stack">
+        <Leaderboard entries={entries} drivers={drivers} moves={moves} />
+        <LapTimeChart sessionKey={session.sessionKey} entries={entries} drivers={drivers} stints={stints} />
+        <TyreStrategy stints={stints} entries={entries} drivers={drivers} />
+      </div>
     </>
   )
 }

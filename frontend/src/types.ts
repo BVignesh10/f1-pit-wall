@@ -61,3 +61,26 @@ export interface LiveSnapshot {
   leaderboard: LeaderboardEntry[]
   weather: LiveWeather | null
 }
+export interface LapPoint {
+  driverNumber: number
+  lapNumber: number
+  lapDuration: number | null
+  pitOutLap: boolean | null
+}
+
+export interface PageResponse<T> {
+  content: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+export interface StintInfo {
+  driverNumber: number
+  stintNumber: number
+  compound: string | null
+  lapStart: number | null
+  lapEnd: number | null
+  tyreAgeAtStart: number | null
+}

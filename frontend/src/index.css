@@ -540,3 +540,130 @@ button:disabled {
   font-weight: 700;
   letter-spacing: 0.06em;
 }
+/* Charts and strategy */
+.stack {
+  display: grid;
+  gap: 14px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.chip.active {
+  color: var(--text);
+  background: #242c42;
+}
+
+.chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.btn-small {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.chart {
+  width: 100%;
+}
+
+.note {
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.strategy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.strategy-row {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.strategy-driver {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  border-left: 4px solid transparent;
+  padding-left: 8px;
+}
+
+.strategy-track {
+  position: relative;
+  height: 20px;
+  background: var(--panel-2);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.segment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  border-right: 2px solid var(--panel);
+  transition: width 0.4s ease;
+}
+
+.strategy-axis {
+  position: relative;
+  height: 18px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.strategy-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
